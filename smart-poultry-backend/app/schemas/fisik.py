@@ -1,19 +1,20 @@
 import uuid
 from typing import List, Optional
-from pydantic import ConfigDict, BaseModel
+from pydantic import ConfigDict, BaseModel, Field
 from datetime import datetime
 
 from app.models.enums import StatusKandang, StatusAlat
+from app.schemas.tipe import Lokasi, Masukan, Nama
 
 
-class KandangCreate(BaseModel):
-    nama: str
-    lokasi: Optional[str] = None
+class KandangCreate(Masukan):
+    nama: Nama
+    lokasi: Optional[Lokasi] = None
 
 
-class KandangUpdate(BaseModel):
-    nama: Optional[str] = None
-    lokasi: Optional[str] = None
+class KandangUpdate(Masukan):
+    nama: Optional[Nama] = None
+    lokasi: Optional[Lokasi] = None
     status: Optional[StatusKandang] = None
 
 
@@ -65,12 +66,12 @@ class TokenRotasiResponse(BaseModel):
     device_token: str
 
 
-class WadahCreate(BaseModel):
-    nomor_wadah: int
+class WadahCreate(Masukan):
+    nomor_wadah: int = Field(ge=1, le=1000)
     bahan_pakan_id: Optional[uuid.UUID] = None
 
 
-class WadahUpdate(BaseModel):
+class WadahUpdate(Masukan):
     bahan_pakan_id: Optional[uuid.UUID] = None
 
 

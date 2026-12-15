@@ -33,7 +33,8 @@ def get_device_by_token(
 
 
 def _get_perintah_alat_or_404(session: Session, alat: Alat, perintah_id: uuid.UUID) -> Perintah:
-    perintah = session.get(Perintah, perintah_id)
+    # FOR UPDATE: pengiriman ulang/bersamaan dari alat diproses berurutan, bukan sama-sama lolos pengecekan status.
+    perintah = session.get(Perintah, perintah_id, with_for_update=True)
     if not perintah or perintah.alat_id != alat.id:
         raise HTTPException(status_code=404, detail="Perintah tidak ditemukan")
     return perintah

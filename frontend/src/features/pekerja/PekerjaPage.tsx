@@ -45,6 +45,7 @@ function FormPekerjaBaru({ saatTutup }: { saatTutup: () => void }) {
 
   const kirim = () => {
     if (sandi.length < 8) return setGalat("Kata sandi awal minimal 8 karakter.");
+    if (new TextEncoder().encode(sandi).length > 72) return setGalat("Kata sandi awal maksimal 72 karakter.");
     setGalat(null);
     buat.mutate(
       { nama: nama.trim(), email: email.trim(), kata_sandi: sandi, role: "PEKERJA" },
@@ -65,12 +66,13 @@ function FormPekerjaBaru({ saatTutup }: { saatTutup: () => void }) {
         kirim();
       }}
     >
-      <Field label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} required />
+      <Field label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} required maxLength={100} />
       <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       <Field
         label="Kata sandi awal"
         type="password"
         autoComplete="new-password"
+        maxLength={72}
         value={sandi}
         onChange={(e) => setSandi(e.target.value)}
         required

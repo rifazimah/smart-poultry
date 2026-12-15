@@ -70,3 +70,5 @@ class PembatasPercobaan:
 
 
 pembatas_login = PembatasPercobaan(settings.login_max_gagal, settings.login_jendela_detik)
+# Batas kedua per alamat klien saja (semua email): mencegah satu klien mencoba banyak akun (password spraying).
+pembatas_login_ip = PembatasPercobaan(settings.login_max_gagal_per_ip, settings.login_jendela_detik)

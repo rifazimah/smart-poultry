@@ -1,11 +1,13 @@
 import uuid
 from datetime import datetime
 from typing import Optional
-from pydantic import ConfigDict, BaseModel
+from pydantic import ConfigDict, BaseModel, Field
+
+from app.schemas.tipe import Masukan
 from app.models.enums import TipePerintah, StatusPerintah, StatusEksekusi, StatusAlat
 
 
-class PerintahBeriMakanRequest(BaseModel):
+class PerintahBeriMakanRequest(Masukan):
     formulasi_id: uuid.UUID
 
 
@@ -39,7 +41,7 @@ class PerintahDetailPublic(PerintahPublic):
 
 # --- DEVICE INTERFACE SCHEMAS ---
 
-class DeviceHeartbeatRequest(BaseModel):
+class DeviceHeartbeatRequest(Masukan):
     status: StatusAlat
 
 
@@ -52,7 +54,7 @@ class DeviceHeartbeatResponse(BaseModel):
     config: DeviceConfig
 
 
-class DeviceLogRequest(BaseModel):
+class DeviceLogRequest(Masukan):
     id_eksekusi_unik: uuid.UUID
-    berat_aktual: Optional[float] = None
+    berat_aktual: Optional[float] = Field(default=None, ge=0)
     status: StatusEksekusi

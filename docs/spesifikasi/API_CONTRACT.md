@@ -33,13 +33,13 @@ endpoint untuk **simulator alat**. Tidak ada endpoint jadwal/pengajuan
 
 | Method | Path | Body | Response | Catatan |
 |---|---|---|---|---|
-| POST | `/auth/login` | `{email, kata_sandi}` | `{access_token, token_type, user}` | Menerima JSON murni. `401` email/kata sandi salah; `403` user `NONAKTIF`; `429` + header `Retry-After` setelah 5 percobaan gagal per email+alamat klien dalam 300 detik (in-memory per proses) |
+| POST | `/auth/login` | `{email, kata_sandi}` | `{access_token, token_type, user}` | Menerima JSON murni. `401` email/kata sandi salah; `403` user `NONAKTIF`; `429` + header `Retry-After` setelah 5 percobaan gagal per email+alamat klien, atau 20 percobaan gagal per alamat klien (semua email), dalam 300 detik (in-memory per proses). Token memuat `sub`, `exp`, `iat`, dan `pv` (sidik kata sandi) |
 | GET | `/auth/me` | — | `User` | Butuh JWT |
-| POST | `/auth/ganti-kata-sandi` | `{kata_sandi_lama, kata_sandi_baru}` | 204 | Butuh JWT |
+| POST | `/auth/ganti-kata-sandi` | `{kata_sandi_lama, kata_sandi_baru}` | 204 | Butuh JWT. `kata_sandi_baru` 8-72 karakter (maks. 72 byte), selain itu `422`. Setelah berhasil **semua token lama tidak berlaku** (termasuk token request ini): login ulang |
 
 > **Catatan Endpoint Login & Swagger UI:**
 > `POST /auth/login` secara ketat **hanya** menerima body **JSON** (sebagai *source of truth* untuk Frontend). 
-> Terdapat satu endpoint internal tersembunyi (`POST /auth/swagger-login`) yang dikhususkan untuk menerima Form-Data `application/x-www-form-urlencoded`. Endpoint internal ini **hanya** digunakan agar fitur tombol gembok "Authorize" bawaan Swagger UI (`/docs`) dapat berfungsi untuk keperluan testing. Frontend developer **dilarang** menggunakan endpoint `swagger-login` tersebut dan harus tetap menggunakan `/auth/login` dengan payload JSON.
+> Terdapat satu endpoint internal tersembunyi (`POST /auth/swagger-login`) yang dikhususkan untuk menerima Form-Data `application/x-www-form-urlencoded`. Endpoint internal ini **hanya** digunakan agar fitur tombol gembok "Authorize" bawaan Swagger UI (`/docs`) dapat berfungsi untuk keperluan testing. Pada `ENVIRONMENT=production` endpoint ini, `/docs`, `/redoc`, dan `/openapi.json` membalas `404`. Frontend developer **dilarang** menggunakan endpoint `swagger-login` tersebut dan harus tetap menggunakan `/auth/login` dengan payload JSON.
 
 ## 2. User & Penugasan (BR-02, BR-03)
 
@@ -50,7 +50,7 @@ endpoint untuk **simulator alat**. Tidak ada endpoint jadwal/pengajuan
 
 | Method | Path | Body | Response | Otorisasi |
 |---|---|---|---|---|
-| POST | `/users` | `{nama, email, kata_sandi, role}` | `User` (201) | Hanya Pemilik; role yang dibuat harus `PEKERJA` |
+| POST | `/users` | `{nama, email, kata_sandi, role}` | `User` (201) | Hanya Pemilik; role yang dibuat harus `PEKERJA`; `kata_sandi` 8-72 karakter (maks. 72 byte) |
 | GET | `/users` | — | `User[]` | Hanya Pemilik (daftar Pekerja miliknya) |
 | PATCH | `/users/{id}/status` | `{status}` | `User` | Hanya Pemilik, nonaktifkan Pekerja |
 | POST | `/users/{id}/penugasan` | `{kandang_id, tanggal_mulai}` | `PenugasanKandang` (201) | Hanya Pemilik |

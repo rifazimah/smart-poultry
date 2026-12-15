@@ -57,8 +57,9 @@ def create_siklus(
         raise HTTPException(status_code=409, detail="Kandang masih memiliki siklus aktif")
         
     # Validasi master data
+    # Jenis ayam harus milik Pemilik kandang (bukan sekadar ada): mencegah memakai master data Pemilik lain.
     jenis = session.get(JenisAyam, siklus_in.jenis_ayam_id)
-    if not jenis:
+    if not jenis or jenis.pemilik_id != kandang.pemilik_id:
         raise HTTPException(status_code=404, detail="Jenis Ayam tidak ditemukan")
         
     fase = session.get(Fase, siklus_in.fase_id)

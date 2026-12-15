@@ -2,6 +2,8 @@ from typing import List, Optional
 
 from pydantic import BaseModel
 
+from app.schemas.tipe import Masukan, Nama
+
 
 class TemplateKebutuhan(BaseModel):
     nutrisi: str
@@ -31,6 +33,6 @@ class TemplateJenisAyam(BaseModel):
     fase: List[TemplateFase]
 
 
-class SalinTemplateRequest(BaseModel):
+class SalinTemplateRequest(Masukan):
     """Body opsional: nama lain untuk jenis ayam hasil salinan (default nama template)."""
-    nama: Optional[str] = None
+    nama: Optional[Nama] = None

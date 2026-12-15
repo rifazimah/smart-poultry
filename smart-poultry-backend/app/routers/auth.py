@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlmodel import Session
 
+from app.config import settings
 from app.database import get_session
 from app.models.akses import User
 from app.schemas.auth import LoginRequest, TokenResponse, GantiKataSandiRequest
@@ -35,7 +36,7 @@ def login(
     Body: {"email": "...", "kata_sandi": "..."}
     """
     user = autentikasi_pengguna(session, login_req.email, login_req.kata_sandi, _alamat_klien(request))
-    access_token = create_access_token(data={"sub": user.email})
+    access_token = create_access_token(user)
     return TokenResponse(access_token=access_token, token_type="bearer", user=user)
 
 
@@ -49,9 +50,12 @@ def swagger_login(
     Endpoint KHUSUS untuk fitur tombol 'Authorize' bawaan Swagger UI (/docs).
     Frontend TIDAK BOLEH memanggil endpoint ini. Endpoint ini disembunyikan dari dokumentasi.
     Menerima: application/x-www-form-urlencoded (username, password).
+    Dimatikan (404) di production bersama /docs.
     """
+    if settings.environment == "production":
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
     user = autentikasi_pengguna(session, form_data.username, form_data.password, _alamat_klien(request))
-    access_token = create_access_token(data={"sub": user.email})
+    access_token = create_access_token(user)
     # Swagger UI hanya membaca access_token dan token_type
     return {"access_token": access_token, "token_type": "bearer"}
 
@@ -68,7 +72,10 @@ def ganti_kata_sandi(
     current_user: Annotated[User, Depends(get_current_user)],
     session: Annotated[Session, Depends(get_session)],
 ):
-    """Ganti kata sandi untuk user yang sedang login."""
+    """
+    Ganti kata sandi untuk user yang sedang login (kata sandi baru 8-72 karakter).
+    Semua token yang sudah diterbitkan, termasuk token yang dipakai request ini, tidak berlaku lagi: login ulang.
+    """
     if not verify_password(req.kata_sandi_lama, current_user.kata_sandi_hash):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

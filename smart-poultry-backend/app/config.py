@@ -23,8 +23,9 @@ class Settings(BaseSettings):
     sql_echo: bool = False  # True untuk melihat SQL saat debugging
     cors_origins: list[str] = ["http://localhost:5173", "http://localhost:3000"]  # origin React dev
 
-    # Pembatasan percobaan login yang gagal (per email + alamat klien, in-memory per proses)
+    # Pembatasan percobaan login yang gagal (in-memory per proses): per email + alamat klien, dan per alamat klien
     login_max_gagal: int = 5
+    login_max_gagal_per_ip: int = 20
     login_jendela_detik: int = 300
 
     # Kredensial Pemilik pertama untuk seed_admin.py. Password kosong: bawaan hanya di development.

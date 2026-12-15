@@ -74,7 +74,9 @@ Ditegakkan oleh `npm run check:size` (juga di CI): JS awal ≤ 200 KB gzip, CSS 
 Hasil build berupa berkas statis, jadi tidak butuh server aplikasi: cukup hosting statis (Netlify, Cloudflare Pages, GitHub Pages, atau Nginx kecil). Atur `VITE_API_BASE_URL` ke alamat backend publik saat build, dan tambahkan origin frontend ke CORS backend (`CORS_ORIGINS`, daftar JSON). Untuk rute SPA, hosting harus mengarahkan semua path ke `index.html`.
 
 ### Nginx dalam Docker (bila di-host sendiri)
-`frontend/Dockerfile` membangun aplikasi lalu menyajikannya dengan Nginx (`frontend/nginx.conf`: fallback SPA ke `index.html`, gzip, aset ber-hash di-cache setahun, `index.html` tidak di-cache). Build gagal bila melampaui anggaran ukuran bundle.
+`frontend/Dockerfile` membangun aplikasi lalu menyajikannya dengan Nginx (`frontend/nginx.conf`: fallback SPA ke `index.html`, gzip, aset ber-hash di-cache setahun, `index.html` tidak di-cache, serta header keamanan: Content-Security-Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, HSTS). Build gagal bila melampaui anggaran ukuran bundle.
+
+`nginx.conf` adalah *template* (envsubst bawaan image Nginx). `API_ORIGIN` mengisi `connect-src` pada CSP dan bawaannya sama dengan `VITE_API_BASE_URL` saat build. Bila frontend memanggil backend di origin lain dari yang ditanam saat build, timpa saat menjalankan (`-e API_ORIGIN=https://api.contoh.id`); bila tidak cocok, browser memblokir panggilan API (galat CSP di konsol).
 ```bash
 VITE_API_BASE_URL=http://localhost:8000 docker compose --profile web up -d --build web   # buka http://localhost:8080
 docker compose --profile web down

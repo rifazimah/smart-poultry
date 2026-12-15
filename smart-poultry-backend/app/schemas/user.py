@@ -3,6 +3,8 @@ from datetime import date, datetime
 
 from pydantic import ConfigDict, BaseModel, EmailStr
 
+from app.schemas.tipe import KataSandiBaru, Masukan, Nama
+
 from app.models.enums import PeranUser, StatusUser, StatusPenugasan
 
 
@@ -18,20 +20,20 @@ class UserPublic(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class UserCreate(BaseModel):
+class UserCreate(Masukan):
     """Schema untuk membuat user baru."""
-    nama: str
+    nama: Nama
     email: EmailStr
-    kata_sandi: str
+    kata_sandi: KataSandiBaru
     role: PeranUser
 
 
-class UserStatusUpdate(BaseModel):
+class UserStatusUpdate(Masukan):
     """Schema untuk update status user."""
     status: StatusUser
 
 
-class PenugasanKandangCreate(BaseModel):
+class PenugasanKandangCreate(Masukan):
     """Schema untuk membuat penugasan."""
     kandang_id: uuid.UUID
     tanggal_mulai: date

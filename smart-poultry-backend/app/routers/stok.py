@@ -60,7 +60,7 @@ def get_stok_kandang(
     return result
 
 
-def _get_wadah_and_stok_or_404(session: Session, wadah_id: uuid.UUID, current_user: User):
+def _get_wadah_and_stok_or_404(session: Session, wadah_id: uuid.UUID, current_user: User, kunci: bool = False):
     wadah = session.get(Wadah, wadah_id)
     if not wadah:
         raise HTTPException(status_code=404, detail="Wadah tidak ditemukan")
@@ -69,7 +69,7 @@ def _get_wadah_and_stok_or_404(session: Session, wadah_id: uuid.UUID, current_us
     # Validasi akses via kandang
     _get_kandang_or_404(session, alat.kandang_id, current_user)
     
-    return wadah, get_or_create_stok(session, wadah.id)
+    return wadah, get_or_create_stok(session, wadah.id, kunci=kunci)
 
 
 @router.post("/wadah/{id}/stok/isi-ulang", response_model=TransaksiStokPublic, status_code=status.HTTP_201_CREATED)
@@ -79,9 +79,8 @@ def isi_ulang_stok(
     current_user: Annotated[User, Depends(get_current_user)],
     session: Annotated[Session, Depends(get_session)]
 ):
-    wadah, stok = _get_wadah_and_stok_or_404(session, id, current_user)
-    
-        
+    wadah, stok = _get_wadah_and_stok_or_404(session, id, current_user, kunci=True)
+
     stok.jumlah_estimasi += req.jumlah
     session.add(stok)
     
@@ -107,9 +106,8 @@ def koreksi_stok(
 ):
     if not req.alasan or not req.alasan.strip():
         raise HTTPException(status_code=422, detail="Alasan koreksi wajib diisi")
-        
-        
-    wadah, stok = _get_wadah_and_stok_or_404(session, id, current_user)
+
+    wadah, stok = _get_wadah_and_stok_or_404(session, id, current_user, kunci=True)
     
     lama = stok.jumlah_estimasi
     selisih = req.jumlah_baru - lama
