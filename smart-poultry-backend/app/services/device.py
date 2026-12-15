@@ -61,7 +61,7 @@ def proses_log_eksekusi(
             if not wadah:
                 continue
 
-            stok = get_or_create_stok(session, wadah.id)
+            stok = get_or_create_stok(session, wadah.id, kunci=True)
             stok.jumlah_estimasi = max(0.0, stok.jumlah_estimasi - item.berat_per_sesi)
             session.add(stok)
             session.add(TransaksiStok(

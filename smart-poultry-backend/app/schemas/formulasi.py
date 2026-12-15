@@ -1,20 +1,23 @@
 import uuid
 from datetime import datetime
 from typing import Optional, List
-from pydantic import ConfigDict, BaseModel
+from pydantic import ConfigDict, BaseModel, Field
 from app.models.enums import ModeFormulasi, StatusFormulasi, StatusNutrisi
+from app.schemas.tipe import Masukan
 
 
-class FormulasiItemInput(BaseModel):
+class FormulasiItemInput(Masukan):
     bahan_pakan_id: uuid.UUID
-    proporsi: float
+    proporsi: float = Field(ge=0, le=1)
 
 
-class FormulasiManualRequest(BaseModel):
-    item: List[FormulasiItemInput]
+class FormulasiManualRequest(Masukan):
+    item: List[FormulasiItemInput] = Field(max_length=100)
 
 
 class FormulasiItemOutput(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     bahan_pakan_id: uuid.UUID
     nama_bahan: str
     proporsi: float
@@ -22,6 +25,8 @@ class FormulasiItemOutput(BaseModel):
 
 
 class NutrisiHasilOutput(BaseModel):
+    model_config = ConfigDict(allow_inf_nan=False)
+
     nutrisi_id: uuid.UUID
     nama_nutrisi: str
     nilai_hasil: float
@@ -36,12 +41,15 @@ class FormulasiPreview(BaseModel):
     """
     Tidak disimpan ke DB langsung, ini adalah respon dari proses formulasi (baik OTOMATIS maupun MANUAL).
     Jika disimpan, struktur ini akan diubah jadi entitas Formulasi, FormulasiItem, FormulasiNutrisiHasil.
+    Juga body POST /formulasi: NaN/Infinity ditolak (NaN lolos pemeriksaan "total proporsi = 1").
     """
+    model_config = ConfigDict(allow_inf_nan=False)
+
     siklus_id: uuid.UUID
     mode: ModeFormulasi
     status: StatusFormulasi
     total_biaya_per_kg: Optional[float] = None
-    item: List[FormulasiItemOutput]
+    item: List[FormulasiItemOutput] = Field(max_length=100)
     nutrisi_hasil: List[NutrisiHasilOutput]
     pesan: Optional[str] = None
 

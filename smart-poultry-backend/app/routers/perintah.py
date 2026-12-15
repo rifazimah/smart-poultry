@@ -40,6 +40,10 @@ def beri_makan_manual(
     if deteksi_offline(session, alat) == StatusAlat.OFFLINE:
         raise HTTPException(status_code=409, detail="Alat sedang OFFLINE")
 
+    # Kunci baris alat sampai commit: dua request bersamaan (klik ganda, dua pengguna) diproses berurutan,
+    # sehingga hanya satu yang lolos pengecekan "tidak ada perintah aktif" di bawah.
+    session.exec(select(Alat).where(Alat.id == alat.id).with_for_update()).one()
+
     # Cek apakah ada perintah yang masih PENDING atau BERJALAN
     active_perintah = session.exec(
         select(Perintah).where(
@@ -80,6 +84,7 @@ def stop_darurat(
         raise HTTPException(status_code=409, detail="Kandang ini belum memiliki Alat IoT")
 
     # Selalu boleh dikirim (walau alat offline); perintah yang sedang aktif dibatalkan.
+    session.exec(select(Alat).where(Alat.id == alat.id).with_for_update()).one()
     batalkan_perintah_aktif(session, alat)
     notify(session, id, JenisNotifikasi.PERINTAH_GAGAL,
            "Stop darurat", f"Stop darurat dikirim oleh {current_user.nama}.")

@@ -254,7 +254,7 @@ export default function JenisAyamDetailPage() {
         galat={galatLokal ?? simpan.error}
         saatKirim={kirim}
       >
-        <Field label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} required />
+        <Field label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} required maxLength={100} />
         <Field label="Umur awal (hari)" inputMode="numeric" value={umurMin} onChange={(e) => setUmurMin(e.target.value)} required />
         <Field label="Umur akhir (hari)" inputMode="numeric" value={umurMaks} onChange={(e) => setUmurMaks(e.target.value)} required />
       </FormDialog>

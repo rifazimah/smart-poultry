@@ -75,7 +75,8 @@ export interface paths {
         put?: never;
         /**
          * Ganti Kata Sandi
-         * @description Ganti kata sandi untuk user yang sedang login.
+         * @description Ganti kata sandi untuk user yang sedang login (kata sandi baru 8-72 karakter).
+         *     Semua token yang sudah diterbitkan, termasuk token yang dipakai request ini, tidak berlaku lagi: login ulang.
          */
         post: operations["ganti_kata_sandi_api_v1_auth_ganti_kata_sandi_post"];
         delete?: never;
@@ -1392,6 +1393,7 @@ export interface components {
          * FormulasiPreview
          * @description Tidak disimpan ke DB langsung, ini adalah respon dari proses formulasi (baik OTOMATIS maupun MANUAL).
          *     Jika disimpan, struktur ini akan diubah jadi entitas Formulasi, FormulasiItem, FormulasiNutrisiHasil.
+         *     Juga body POST /formulasi: NaN/Infinity ditolak (NaN lolos pemeriksaan "total proporsi = 1").
          */
         FormulasiPreview: {
             /** Item */
@@ -1441,7 +1443,10 @@ export interface components {
         };
         /** GantiKataSandiRequest */
         GantiKataSandiRequest: {
-            /** Kata Sandi Baru */
+            /**
+             * Kata Sandi Baru
+             * @description 8-72 karakter
+             */
             kata_sandi_baru: string;
             /** Kata Sandi Lama */
             kata_sandi_lama: string;
@@ -2274,7 +2279,10 @@ export interface components {
              * Format: email
              */
             email: string;
-            /** Kata Sandi */
+            /**
+             * Kata Sandi
+             * @description 8-72 karakter
+             */
             kata_sandi: string;
             /** Nama */
             nama: string;

@@ -1,0 +1,60 @@
+# Smart Poultry: compose untuk SERVER (production / staging).
+# Berbeda dari docker-compose.yml (khusus komputer lokal):
+#   - semua rahasia WAJIB diisi (compose menolak jalan bila kosong), tidak ada nilai bawaan yang tertulis di repo;
+#   - ENVIRONMENT=production (aplikasi menolak JWT_SECRET lemah, /docs dan /openapi.json dimatikan);
+#   - database TIDAK membuka port ke luar; backend & web hanya di 127.0.0.1 untuk reverse proxy (HTTPS) di host.
+#
+# Pakai (dari folder ini, berkas .env.prod TIDAK di-commit):
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend python seed_admin.py
+# Isi .env.prod minimal: POSTGRES_PASSWORD, JWT_SECRET, CORS_ORIGINS, VITE_API_BASE_URL. Panduan: docs/panduan/operasional.md
+
+name: smart-poultry-prod
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-smart_poultry}
+      # Gunakan karakter aman-URL (mis. hasil secrets.token_urlsafe) karena ikut disusun ke DATABASE_URL.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD (acak, aman-URL) di .env.prod}
+      POSTGRES_DB: smart_poultry
+    # Sengaja tanpa `ports`: database hanya terjangkau dari jaringan internal compose.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d smart_poultry"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./smart-poultry-backend
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-smart_poultry}:${POSTGRES_PASSWORD}@db:5432/smart_poultry
+      JWT_SECRET: ${JWT_SECRET:?Isi JWT_SECRET (>= 32 karakter acak) di .env.prod}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Isi CORS_ORIGINS, mis. ["https://app.contoh.id"]}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-720}
+      # Port hanya terikat ke 127.0.0.1, jadi satu-satunya pengirim adalah reverse proxy di host:
+      # header X-Forwarded-For boleh dipercaya agar pembatas login melihat IP klien asli.
+      UVICORN_ARGS: ${UVICORN_ARGS:---proxy-headers --forwarded-allow-ips=*}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:?Isi VITE_API_BASE_URL, mis. https://api.contoh.id (origin saja)}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+
+volumes:
+  pgdata:

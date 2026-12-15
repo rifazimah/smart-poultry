@@ -229,7 +229,7 @@ export function AksiSiklus({ siklus, pemilik }: { siklus: Siklus; pemilik: boole
         />
         <Field label="Jumlah (ekor)" inputMode="numeric" value={jumlah} onChange={(e) => setJumlah(e.target.value)} required />
         <Field label="Tanggal" type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} required />
-        <Field label="Catatan (opsional)" value={catatan} onChange={(e) => setCatatan(e.target.value)} />
+        <Field label="Catatan (opsional)" maxLength={500} value={catatan} onChange={(e) => setCatatan(e.target.value)} />
       </FormDialog>
 
       <FormDialog

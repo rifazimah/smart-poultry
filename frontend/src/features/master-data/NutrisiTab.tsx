@@ -85,8 +85,8 @@ export function NutrisiTab() {
           )
         }
       >
-        <Field label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} required />
-        <Field label="Satuan" value={satuan} onChange={(e) => setSatuan(e.target.value)} required placeholder="%, kkal/kg, ..." />
+        <Field label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} required maxLength={100} />
+        <Field label="Satuan" maxLength={30} value={satuan} onChange={(e) => setSatuan(e.target.value)} required placeholder="%, kkal/kg, ..." />
         <div className="space-y-1">
           <label htmlFor="tipe-batas" className="block text-sm font-medium text-stone-700">
             Jenis batas

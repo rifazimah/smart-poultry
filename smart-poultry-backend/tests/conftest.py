@@ -97,10 +97,12 @@ def _bersihkan_data():
 @pytest.fixture(autouse=True)
 def _reset_pembatas_login():
     """Pembatas login bersifat in-memory per proses; kosongkan agar test tidak saling memengaruhi."""
-    from app.services.ratelimit import pembatas_login
+    from app.services.ratelimit import pembatas_login, pembatas_login_ip
     pembatas_login.bersihkan()
+    pembatas_login_ip.bersihkan()
     yield
     pembatas_login.bersihkan()
+    pembatas_login_ip.bersihkan()
 
 
 @pytest.fixture

@@ -14,6 +14,10 @@ app = FastAPI(
     title="Smart Poultry API",
     version="0.1.0-mvp",
     description="Lihat docs/spesifikasi/API_CONTRACT.md untuk daftar lengkap endpoint yang direncanakan.",
+    # Production: dokumentasi interaktif & skema OpenAPI tidak dipublikasikan (peta seluruh API).
+    docs_url=None if settings.environment == "production" else "/docs",
+    redoc_url=None if settings.environment == "production" else "/redoc",
+    openapi_url=None if settings.environment == "production" else "/openapi.json",
 )
 
 app.add_middleware(

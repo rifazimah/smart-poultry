@@ -47,8 +47,8 @@ export function TambahKandang() {
           )
         }
       >
-        <Field label="Nama kandang" value={nama} onChange={(e) => setNama(e.target.value)} required />
-        <Field label="Lokasi (opsional)" value={lokasi} onChange={(e) => setLokasi(e.target.value)} />
+        <Field label="Nama kandang" value={nama} onChange={(e) => setNama(e.target.value)} required maxLength={100} />
+        <Field label="Lokasi (opsional)" maxLength={255} value={lokasi} onChange={(e) => setLokasi(e.target.value)} />
       </FormDialog>
     </>
   );
@@ -124,8 +124,8 @@ export function AksiKandang({ kandang }: { kandang: KandangDetail }) {
           )
         }
       >
-        <Field label="Nama kandang" value={nama} onChange={(e) => setNama(e.target.value)} required />
-        <Field label="Lokasi" value={lokasi} onChange={(e) => setLokasi(e.target.value)} />
+        <Field label="Nama kandang" value={nama} onChange={(e) => setNama(e.target.value)} required maxLength={100} />
+        <Field label="Lokasi" maxLength={255} value={lokasi} onChange={(e) => setLokasi(e.target.value)} />
       </FormDialog>
 
       <KonfirmasiHapus

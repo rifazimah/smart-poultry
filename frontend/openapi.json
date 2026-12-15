@@ -114,6 +114,8 @@
           "batas_maksimum": {
             "anyOf": [
               {
+                "maximum": 1.0,
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -125,6 +127,7 @@
           "harga": {
             "anyOf": [
               {
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -134,6 +137,8 @@
             "title": "Harga"
           },
           "nama": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Nama",
             "type": "string"
           }
@@ -200,6 +205,8 @@
           "batas_maksimum": {
             "anyOf": [
               {
+                "maximum": 1.0,
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -211,6 +218,7 @@
           "harga": {
             "anyOf": [
               {
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -222,6 +230,8 @@
           "nama": {
             "anyOf": [
               {
+                "maxLength": 100,
+                "minLength": 1,
                 "type": "string"
               },
               {
@@ -297,6 +307,7 @@
           "berat_aktual": {
             "anyOf": [
               {
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -324,14 +335,18 @@
       "FaseCreate": {
         "properties": {
           "nama": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Nama",
             "type": "string"
           },
           "umur_max_hari": {
+            "minimum": 0.0,
             "title": "Umur Max Hari",
             "type": "integer"
           },
           "umur_min_hari": {
+            "minimum": 0.0,
             "title": "Umur Min Hari",
             "type": "integer"
           }
@@ -384,6 +399,8 @@
           "nama": {
             "anyOf": [
               {
+                "maxLength": 100,
+                "minLength": 1,
                 "type": "string"
               },
               {
@@ -395,6 +412,7 @@
           "umur_max_hari": {
             "anyOf": [
               {
+                "minimum": 0.0,
                 "type": "integer"
               },
               {
@@ -406,6 +424,7 @@
           "umur_min_hari": {
             "anyOf": [
               {
+                "minimum": 0.0,
                 "type": "integer"
               },
               {
@@ -426,6 +445,8 @@
             "type": "string"
           },
           "proporsi": {
+            "maximum": 1.0,
+            "minimum": 0.0,
             "title": "Proporsi",
             "type": "number"
           }
@@ -585,6 +606,7 @@
             "items": {
               "$ref": "#/components/schemas/FormulasiItemInput"
             },
+            "maxItems": 100,
             "title": "Item",
             "type": "array"
           }
@@ -647,12 +669,13 @@
         "type": "object"
       },
       "FormulasiPreview": {
-        "description": "Tidak disimpan ke DB langsung, ini adalah respon dari proses formulasi (baik OTOMATIS maupun MANUAL).\nJika disimpan, struktur ini akan diubah jadi entitas Formulasi, FormulasiItem, FormulasiNutrisiHasil.",
+        "description": "Tidak disimpan ke DB langsung, ini adalah respon dari proses formulasi (baik OTOMATIS maupun MANUAL).\nJika disimpan, struktur ini akan diubah jadi entitas Formulasi, FormulasiItem, FormulasiNutrisiHasil.\nJuga body POST /formulasi: NaN/Infinity ditolak (NaN lolos pemeriksaan \"total proporsi = 1\").",
         "properties": {
           "item": {
             "items": {
               "$ref": "#/components/schemas/FormulasiItemOutput"
             },
+            "maxItems": 100,
             "title": "Item",
             "type": "array"
           },
@@ -766,10 +789,14 @@
       "GantiKataSandiRequest": {
         "properties": {
           "kata_sandi_baru": {
+            "description": "8-72 karakter",
+            "maxLength": 72,
+            "minLength": 8,
             "title": "Kata Sandi Baru",
             "type": "string"
           },
           "kata_sandi_lama": {
+            "maxLength": 256,
             "title": "Kata Sandi Lama",
             "type": "string"
           }
@@ -811,6 +838,8 @@
       "JenisAyamCreate": {
         "properties": {
           "nama": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Nama",
             "type": "string"
           }
@@ -851,6 +880,8 @@
           "nama": {
             "anyOf": [
               {
+                "maxLength": 100,
+                "minLength": 1,
                 "type": "string"
               },
               {
@@ -899,6 +930,7 @@
           "lokasi": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -908,6 +940,8 @@
             "title": "Lokasi"
           },
           "nama": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Nama",
             "type": "string"
           }
@@ -1036,6 +1070,7 @@
           "lokasi": {
             "anyOf": [
               {
+                "maxLength": 255,
                 "type": "string"
               },
               {
@@ -1047,6 +1082,8 @@
           "nama": {
             "anyOf": [
               {
+                "maxLength": 100,
+                "minLength": 1,
                 "type": "string"
               },
               {
@@ -1114,6 +1151,7 @@
       "KandunganNutrisiBahanInput": {
         "properties": {
           "nilai_per_kg": {
+            "minimum": 0.0,
             "title": "Nilai Per Kg",
             "type": "number"
           },
@@ -1307,6 +1345,7 @@
       "KoreksiStokRequest": {
         "properties": {
           "alasan": {
+            "maxLength": 500,
             "title": "Alasan",
             "type": "string"
           },
@@ -1378,6 +1417,7 @@
             "type": "string"
           },
           "kata_sandi": {
+            "maxLength": 256,
             "title": "Kata Sandi",
             "type": "string"
           }
@@ -1444,10 +1484,14 @@
       "NutrisiCreate": {
         "properties": {
           "nama": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Nama",
             "type": "string"
           },
           "satuan": {
+            "maxLength": 30,
+            "minLength": 1,
             "title": "Satuan",
             "type": "string"
           },
@@ -1563,6 +1607,8 @@
           "nama": {
             "anyOf": [
               {
+                "maxLength": 100,
+                "minLength": 1,
                 "type": "string"
               },
               {
@@ -1574,6 +1620,8 @@
           "satuan": {
             "anyOf": [
               {
+                "maxLength": 30,
+                "minLength": 1,
                 "type": "string"
               },
               {
@@ -1859,6 +1907,7 @@
           "catatan": {
             "anyOf": [
               {
+                "maxLength": 500,
                 "type": "string"
               },
               {
@@ -1941,6 +1990,8 @@
           "nama": {
             "anyOf": [
               {
+                "maxLength": 100,
+                "minLength": 1,
                 "type": "string"
               },
               {
@@ -2080,18 +2131,23 @@
       "StandarKonsumsiCreateUpdate": {
         "properties": {
           "durasi_aduk": {
+            "minimum": 0.0,
             "title": "Durasi Aduk",
             "type": "integer"
           },
           "frekuensi_makan": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 48.0,
             "title": "Frekuensi Makan",
             "type": "integer"
           },
           "gram_per_ekor_per_hari": {
+            "exclusiveMinimum": 0.0,
             "title": "Gram Per Ekor Per Hari",
             "type": "number"
           },
           "volume_air": {
+            "minimum": 0.0,
             "title": "Volume Air",
             "type": "number"
           }
@@ -2533,10 +2589,15 @@
             "type": "string"
           },
           "kata_sandi": {
+            "description": "8-72 karakter",
+            "maxLength": 72,
+            "minLength": 8,
             "title": "Kata Sandi",
             "type": "string"
           },
           "nama": {
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Nama",
             "type": "string"
           },
@@ -2660,6 +2721,8 @@
             "title": "Bahan Pakan Id"
           },
           "nomor_wadah": {
+            "maximum": 1000.0,
+            "minimum": 1.0,
             "title": "Nomor Wadah",
             "type": "integer"
           }
@@ -2955,7 +3018,7 @@
     },
     "/api/v1/auth/ganti-kata-sandi": {
       "post": {
-        "description": "Ganti kata sandi untuk user yang sedang login.",
+        "description": "Ganti kata sandi untuk user yang sedang login (kata sandi baru 8-72 karakter).\nSemua token yang sudah diterbitkan, termasuk token yang dipakai request ini, tidak berlaku lagi: login ulang.",
         "operationId": "ganti_kata_sandi_api_v1_auth_ganti_kata_sandi_post",
         "requestBody": {
           "content": {

@@ -9,12 +9,13 @@ Backend membaca environment (atau `.env` di folder `smart-poultry-backend` saat 
 
 | Variabel | Bawaan | Production | Keterangan |
 |---|---|---|---|
-| `ENVIRONMENT` | `development` | **`production`** | Pada `production` aplikasi **menolak start** bila `JWT_SECRET` lemah/bawaan, dan mematikan SQL echo |
+| `ENVIRONMENT` | `development` | **`production`** | Pada `production` aplikasi **menolak start** bila `JWT_SECRET` lemah/bawaan, mematikan SQL echo, serta mematikan `/docs`, `/redoc`, `/openapi.json`, dan `/auth/swagger-login` (404) |
 | `DATABASE_URL` | postgres lokal | wajib | `postgresql+psycopg://USER:PASSWORD@HOST:PORT/DB`. Dalam compose host-nya `db`; dari container ke database di host gunakan `host.docker.internal` |
 | `JWT_SECRET` | `ganti-ini-di-.env` | **wajib, ≥ 32 karakter acak** | Tidak boleh mengandung kata `ganti`/placeholder. Buat: `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `JWT_EXPIRE_MINUTES` | 1440 | sesuaikan | Masa berlaku token login |
 | `CORS_ORIGINS` | `localhost:5173`, `:3000` | domain frontend | JSON array, mis. `["https://app.contoh.id"]` |
 | `LOGIN_MAX_GAGAL` / `LOGIN_JENDELA_DETIK` | 5 / 300 | sesuaikan | Percobaan login gagal per email+alamat klien sebelum 429 |
+| `LOGIN_MAX_GAGAL_PER_IP` | 20 | sesuaikan | Percobaan login gagal per alamat klien (semua email) sebelum 429; mencegah *password spraying* |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@smartpoultry.com` / kosong | isi `ADMIN_PASSWORD` atau biarkan acak | Hanya untuk `seed_admin.py` |
 | `DEVICE_HEARTBEAT_INTERVAL_SECONDS` | 10 | 10 | Interval heartbeat alat |
 | `PERINTAH_TIMEOUT_PENDING_SECONDS` / `_BERJALAN_SECONDS` | 60 / 300 | sesuaikan | Batas waktu perintah |
@@ -25,6 +26,9 @@ Khusus container: `PORT` (default 8000), `MIGRATE_ON_START` (default `true`), `U
 Khusus compose: `POSTGRES_PORT` (default 5432), `BACKEND_PORT` (default 8000).
 
 ## 2. Menjalankan backend di Docker
+
+> `docker-compose.yml` **hanya untuk komputer lokal**: password database tertulis di repo, port database terbuka, dan backend berjalan sebagai `development`.
+> Untuk server gunakan `docker-compose.prod.yml` (bagian [Compose production](#compose-production)).
 
 ### Dengan docker compose (lokal/uji)
 `docker compose up -d` tetap hanya menyalakan database. Backend ada di profil `app`:
@@ -37,6 +41,22 @@ docker compose --profile app down                # hentikan (data DB tetap); tam
 ```
 Backend tersedia di `http://localhost:8000` (ubah dengan `BACKEND_PORT`). Mulai-ulang tidak perlu migrasi manual: lihat bagian 3.
 Di Docker-di-WSL, jaga sesi WSL tetap hidup ([setup-backend](setup-backend.md#khusus-jalur-b-docker-di-wsl-ubuntu)).
+
+### Compose production
+`docker-compose.prod.yml` menjalankan database, backend, dan frontend Nginx untuk server:
+
+```bash
+cp .env.prod.example .env.prod      # isi POSTGRES_PASSWORD, JWT_SECRET, CORS_ORIGINS, VITE_API_BASE_URL (jangan di-commit)
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend python seed_admin.py
+```
+
+- Compose **menolak jalan** bila salah satu rahasia kosong; `ENVIRONMENT=production` sudah ditetapkan.
+- Database **tidak** membuka port. Backend (`127.0.0.1:8000`) dan web (`127.0.0.1:8080`) hanya terjangkau dari host: pasang reverse proxy
+  (Caddy/Nginx) dengan TLS di depannya, mis. `app.contoh.id` → 8080 dan `api.contoh.id` → 8000.
+- Karena port backend hanya di loopback, `UVICORN_ARGS` bawaan `--proxy-headers --forwarded-allow-ips=*` aman dan membuat pembatas login melihat IP klien asli.
+  Jangan memakai nilai ini bila port backend dibuka ke publik.
+- Nama proyek `smart-poultry-prod` (volume terpisah dari compose lokal). Gunakan password aman-URL (`secrets.token_urlsafe`) karena ikut disusun ke `DATABASE_URL`.
 
 ### Image mandiri
 ```bash
@@ -98,21 +118,31 @@ Bila CI merah, jalankan tiga perintah di atas secara lokal dan bandingkan.
 ## 7. Fitur keamanan
 
 - **Secret production**: `ENVIRONMENT=production` + `JWT_SECRET` lemah → aplikasi gagal start dengan pesan jelas (`ValidationError ... JWT_SECRET`).
-- **Login**: user `NONAKTIF` ditolak (403, setelah kata sandi benar); 5 percobaan gagal per (email, alamat klien) dalam 300 detik → 429 dengan header `Retry-After`;
-  login sukses mereset hitungan; `/auth/login` dan `/auth/swagger-login` berbagi pembatas.
+- **Login**: user `NONAKTIF` ditolak (403, setelah kata sandi benar); 5 percobaan gagal per (email, alamat klien) atau 20 percobaan gagal per alamat klien
+  dalam 300 detik → 429 dengan header `Retry-After`; login sukses hanya mereset hitungan per email (hitungan per alamat klien tidak), `/auth/login` dan
+  `/auth/swagger-login` berbagi pembatas. Email tak terdaftar tetap menjalankan bcrypt (terhadap hash palsu) agar waktu respons tidak membocorkan email mana yang terdaftar.
   *Batas*: pembatas disimpan di memori per proses (hilang saat restart; bila ada beberapa worker/instance, batas berlaku per proses).
   Di balik reverse proxy, alamat klien adalah alamat proxy kecuali uvicorn dijalankan dengan `UVICORN_ARGS="--proxy-headers --forwarded-allow-ips=<IP proxy>"`
   (jangan memakai `*` bila backend dapat diakses langsung).
 - **Token alat**: disimpan sebagai SHA-256; token mentah hanya ditampilkan sekali saat `POST /kandang/{id}/alat` atau `POST /alat/{id}/rotasi-token`. Token yang hilang tidak dapat dipulihkan, hanya dirotasi.
-- **Kata sandi**: bcrypt (`bcrypt<4.1` ditetapkan di `requirements.txt` demi kompatibilitas passlib).
+- **Kata sandi**: bcrypt dipakai langsung (tanpa passlib; hash lama tetap cocok). Kata sandi baru 8-72 karakter (maks. 72 byte, batas bcrypt).
+- **Token login (JWT, PyJWT, HS256)**: memuat `exp`, `iat`, dan `pv` (HMAC dari hash kata sandi). Mengganti kata sandi membuat **semua token lama tidak berlaku**.
+- **Validasi masukan**: semua body request menolak `NaN`/`Infinity`, teks dibatasi panjangnya (nama 100, lokasi 255, catatan/alasan 500, lainnya 1000),
+  dan angka diberi rentang (proporsi 0-1, harga/stok/berat ≥ 0, frekuensi makan ≥ 1).
+- **Isolasi Pemilik**: siklus hanya dapat memakai jenis ayam milik Pemilik kandangnya.
+- **Konkurensi**: pembuatan perintah dan perubahan stok mengunci baris (`SELECT ... FOR UPDATE`) sehingga klik ganda tidak membuat dua perintah aktif
+  dan perubahan stok bersamaan tidak saling menimpa.
+- **Frontend (Nginx)**: Content-Security-Policy, `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`, HSTS ([frontend](frontend.md)).
 
 ## 8. Daftar centang production
 
+- [ ] Server memakai `docker-compose.prod.yml` (atau platform setara), **bukan** `docker-compose.yml`.
 - [ ] `ENVIRONMENT=production`, `JWT_SECRET` acak ≥ 32 karakter (jangan di-commit; simpan di pengelola rahasia platform).
+- [ ] `/docs` dan `/openapi.json` membalas 404 di alamat publik.
 - [ ] `DATABASE_URL` ke database terkelola dengan password kuat (bukan `admin` / `popuri123` dari compose lokal); koneksi publik hanya lewat TLS (`?sslmode=require` bila disediakan penyedia).
 - [ ] `CORS_ORIGINS` berisi domain frontend sebenarnya saja.
 - [ ] Akun admin: `ADMIN_PASSWORD` kuat atau simpan password acak, lalu ganti.
-- [ ] HTTPS ditangani platform/reverse proxy; atur `UVICORN_ARGS` bila perlu `--proxy-headers`.
+- [ ] HTTPS ditangani platform/reverse proxy; atur `UVICORN_ARGS` bila perlu `--proxy-headers`. Header CSP frontend memuat origin API yang benar (`API_ORIGIN`).
 - [ ] Cadangan terjadwal ([bagian 9](#9-cadangan-dan-pemulihan)) dan uji pemulihan sekali.
 - [ ] Pantau `GET /health/db`; log dibaca dari `docker logs` / log platform.
 - [ ] `branch protection` + CI hijau sebelum merge ke `main`.
@@ -131,7 +161,7 @@ Untuk database di compose lokal: `docker compose exec -T db pg_dump -U admin -d 
 ## 10. Batas yang diketahui
 
 - Pembatas login per proses (lihat bagian 7); belum ada penyimpanan bersama.
-- Diuji pada Python 3.12; Python 3.13 belum diuji (`passlib` 1.7 sudah tidak dipelihara).
+- Diuji pada Python 3.12; Python 3.13 belum diuji.
 - `WAJIB_GANTI_SANDI` ada di enum tetapi tidak ada alur yang memakainya, sehingga belum ditegakkan.
 - JWT memakai `sub=email`; mengubah email Pengguna menginvalidasi tokennya (belum ada endpoint ubah email).
 - Belum ada log terstruktur / `request_id`, pemantauan, dan staging online (D-10).

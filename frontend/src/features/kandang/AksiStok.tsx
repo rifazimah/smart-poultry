@@ -138,7 +138,7 @@ export function AksiStok({ stok }: { stok: Stok }) {
           required
           bantuan={`Menggantikan stok sekarang (${formatBerat(stok.jumlah_estimasi)}).`}
         />
-        <Field label="Alasan" value={alasan} onChange={(e) => setAlasan(e.target.value)} required />
+        <Field label="Alasan" maxLength={500} value={alasan} onChange={(e) => setAlasan(e.target.value)} required />
       </FormDialog>
 
       <Dialog buka={mode === "riwayat"} saatBerubah={(b) => !b && tutup()} judul={`Riwayat stok: ${nama}`}>

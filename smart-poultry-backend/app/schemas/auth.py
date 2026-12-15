@@ -1,12 +1,12 @@
-from typing import Optional
+from pydantic import BaseModel, EmailStr, Field
 
-from pydantic import BaseModel, EmailStr
+from app.schemas.tipe import KataSandiBaru, Masukan
 from app.schemas.user import UserPublic
 
 
-class LoginRequest(BaseModel):
+class LoginRequest(Masukan):
     email: EmailStr
-    kata_sandi: str
+    kata_sandi: str = Field(max_length=256)
 
 
 class TokenResponse(BaseModel):
@@ -15,10 +15,7 @@ class TokenResponse(BaseModel):
     user: UserPublic
 
 
-class GantiKataSandiRequest(BaseModel):
-    kata_sandi_lama: str
-    kata_sandi_baru: str
+class GantiKataSandiRequest(Masukan):
+    kata_sandi_lama: str = Field(max_length=256)
+    kata_sandi_baru: KataSandiBaru
 
-
-class TokenData(BaseModel):
-    email: Optional[str] = None

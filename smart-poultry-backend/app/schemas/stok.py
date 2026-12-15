@@ -2,16 +2,18 @@ import uuid
 from datetime import datetime
 from typing import Optional
 from pydantic import ConfigDict, BaseModel, Field
+
+from app.schemas.tipe import Catatan, Masukan
 from app.models.enums import JenisTransaksi
 
 
-class IsiUlangStokRequest(BaseModel):
+class IsiUlangStokRequest(Masukan):
     jumlah: float = Field(gt=0)
 
 
-class KoreksiStokRequest(BaseModel):
+class KoreksiStokRequest(Masukan):
     jumlah_baru: float = Field(ge=0)
-    alasan: str
+    alasan: Catatan
 
 
 class StokPublic(BaseModel):

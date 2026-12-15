@@ -1,16 +1,17 @@
 import uuid
 from typing import Optional
-from pydantic import ConfigDict, BaseModel
+from pydantic import ConfigDict, BaseModel, Field
 from app.models.enums import TipeBatas, StatusBahan
+from app.schemas.tipe import Masukan, Nama, Satuan
 
 
 # --- JENIS AYAM ---
-class JenisAyamCreate(BaseModel):
-    nama: str
+class JenisAyamCreate(Masukan):
+    nama: Nama
 
 
-class JenisAyamUpdate(BaseModel):
-    nama: Optional[str] = None
+class JenisAyamUpdate(Masukan):
+    nama: Optional[Nama] = None
 
 
 class JenisAyamPublic(BaseModel):
@@ -22,16 +23,16 @@ class JenisAyamPublic(BaseModel):
 
 
 # --- FASE ---
-class FaseCreate(BaseModel):
-    nama: str
-    umur_min_hari: int
-    umur_max_hari: int
+class FaseCreate(Masukan):
+    nama: Nama
+    umur_min_hari: int = Field(ge=0)
+    umur_max_hari: int = Field(ge=0)
 
 
-class FaseUpdate(BaseModel):
-    nama: Optional[str] = None
-    umur_min_hari: Optional[int] = None
-    umur_max_hari: Optional[int] = None
+class FaseUpdate(Masukan):
+    nama: Optional[Nama] = None
+    umur_min_hari: Optional[int] = Field(default=None, ge=0)
+    umur_max_hari: Optional[int] = Field(default=None, ge=0)
 
 
 class FasePublic(BaseModel):
@@ -45,15 +46,15 @@ class FasePublic(BaseModel):
 
 
 # --- NUTRISI ---
-class NutrisiCreate(BaseModel):
-    nama: str
-    satuan: str
+class NutrisiCreate(Masukan):
+    nama: Nama
+    satuan: Satuan
     tipe_batas: TipeBatas
 
 
-class NutrisiUpdate(BaseModel):
-    nama: Optional[str] = None
-    satuan: Optional[str] = None
+class NutrisiUpdate(Masukan):
+    nama: Optional[Nama] = None
+    satuan: Optional[Satuan] = None
     tipe_batas: Optional[TipeBatas] = None
 
 
@@ -68,16 +69,16 @@ class NutrisiPublic(BaseModel):
 
 
 # --- BAHAN PAKAN ---
-class BahanPakanCreate(BaseModel):
-    nama: str
-    harga: Optional[float] = None
-    batas_maksimum: Optional[float] = None
+class BahanPakanCreate(Masukan):
+    nama: Nama
+    harga: Optional[float] = Field(default=None, ge=0)
+    batas_maksimum: Optional[float] = Field(default=None, ge=0, le=1)
 
 
-class BahanPakanUpdate(BaseModel):
-    nama: Optional[str] = None
-    harga: Optional[float] = None
-    batas_maksimum: Optional[float] = None
+class BahanPakanUpdate(Masukan):
+    nama: Optional[Nama] = None
+    harga: Optional[float] = Field(default=None, ge=0)
+    batas_maksimum: Optional[float] = Field(default=None, ge=0, le=1)
     status_sistem: Optional[StatusBahan] = None
 
 
@@ -93,11 +94,11 @@ class BahanPakanPublic(BaseModel):
 
 
 # --- STANDAR KONSUMSI ---
-class StandarKonsumsiCreateUpdate(BaseModel):
-    gram_per_ekor_per_hari: float
-    frekuensi_makan: int
-    durasi_aduk: int
-    volume_air: float
+class StandarKonsumsiCreateUpdate(Masukan):
+    gram_per_ekor_per_hari: float = Field(gt=0)
+    frekuensi_makan: int = Field(gt=0, le=48)  # pembagi berat per sesi: 0 -> ZeroDivisionError
+    durasi_aduk: int = Field(ge=0)
+    volume_air: float = Field(ge=0)
 
 
 class StandarKonsumsiPublic(BaseModel):
@@ -112,9 +113,9 @@ class StandarKonsumsiPublic(BaseModel):
 
 
 # --- KANDUNGAN NUTRISI BAHAN ---
-class KandunganNutrisiBahanInput(BaseModel):
+class KandunganNutrisiBahanInput(Masukan):
     nutrisi_id: uuid.UUID
-    nilai_per_kg: float
+    nilai_per_kg: float = Field(ge=0)
 
 
 class KandunganNutrisiBahanPublic(BaseModel):
@@ -127,7 +128,7 @@ class KandunganNutrisiBahanPublic(BaseModel):
 
 
 # --- KEBUTUHAN NUTRISI FASE ---
-class KebutuhanNutrisiFaseInput(BaseModel):
+class KebutuhanNutrisiFaseInput(Masukan):
     nutrisi_id: uuid.UUID
     batas_min: Optional[float] = None
     batas_max: Optional[float] = None

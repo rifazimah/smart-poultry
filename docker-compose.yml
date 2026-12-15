@@ -1,4 +1,8 @@
 # Smart Poultry — compose untuk development lokal
+#
+# JANGAN dipakai di server: password database tertulis di repo, port database terbuka ke semua antarmuka,
+# dan backend berjalan dengan ENVIRONMENT=development + JWT_SECRET bawaan. Untuk server gunakan
+# docker-compose.prod.yml (lihat docs/panduan/operasional.md).
 # Menjalankan PostgreSQL yang identik untuk setiap anggota tim. Setiap anggota punya database
 # SENDIRI di komputernya (tidak ada database bersama). Panduan lengkap: docs/panduan/setup-backend.md
 #

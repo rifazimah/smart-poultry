@@ -183,7 +183,7 @@ export function BahanTab() {
         galat={galatLokal ?? simpan.error}
         saatKirim={kirim}
       >
-        <Field label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} required />
+        <Field label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} required maxLength={100} />
         <Field label="Harga per kg (Rp)" inputMode="decimal" value={harga} onChange={(e) => setHarga(e.target.value)} />
         <Field
           label="Batas maksimum dalam campuran"

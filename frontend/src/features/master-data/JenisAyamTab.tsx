@@ -31,7 +31,7 @@ function SalinTemplateDialog({ saatTutup }: { saatTutup: () => void }) {
       deskripsi="Membuat jenis ayam lengkap dengan fase, kebutuhan nutrisi, dan standar konsumsi. Nutrisi yang belum ada dibuat otomatis."
     >
       <div className="space-y-3">
-        <Field label="Nama baru (opsional)" value={nama} onChange={(e) => setNama(e.target.value)} bantuan="Kosong = memakai nama template." />
+        <Field label="Nama baru (opsional)" maxLength={100} value={nama} onChange={(e) => setNama(e.target.value)} bantuan="Kosong = memakai nama template." />
         {templat.isPending && <Spinner label="Memuat template..." />}
         {templat.isError && <ErrorState pesan={pesanGalat(templat.error)} ulangi={() => void templat.refetch()} />}
         {salin.isError && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{pesanGalat(salin.error)}</p>}
@@ -143,7 +143,7 @@ export function JenisAyamTab() {
           )
         }
       >
-        <Field label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} required />
+        <Field label="Nama" value={nama} onChange={(e) => setNama(e.target.value)} required maxLength={100} />
       </FormDialog>
 
       <KonfirmasiHapus
