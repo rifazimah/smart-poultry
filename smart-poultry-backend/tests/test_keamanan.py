@@ -140,19 +140,29 @@ def test_login_sukses_tidak_mereset_hitungan_ip(client, pemilik):
 
 # ---------- validasi angka dan teks ----------
 
+def _json_mentah(client, h, path, teks):
+    """POST body JSON apa adanya (boleh berisi NaN/Infinity, yang ditolak encoder httpx) dengan Content-Type JSON."""
+    return client.post(API + path, headers={**h, "Content-Type": "application/json"}, content=teks)
+
+
+def _tolak_tak_hingga(r, field):
+    """422 karena angka tak hingga (bukan galat lain), dan respons tetap JSON valid (inf/NaN tidak bocor ke body)."""
+    assert r.status_code == 422, r.text
+    detail = json.loads(r.text, parse_constant=lambda c: pytest.fail(f"body memuat {c}"))["detail"]
+    assert any(e["type"] == "finite_number" and e["loc"][-1] == field for e in detail), detail
+
+
 def test_isi_ulang_infinity_dan_nan_ditolak(client, pemilik, setup):
     _, k = setup
     for nilai in ("Infinity", "NaN", "-Infinity"):
-        r = client.post(f"{API}/wadah/{k.wadah['jagung']}/stok/isi-ulang", headers=pemilik,
-                        content=f'{{"jumlah": {nilai}}}')
-        assert r.status_code == 422, (nilai, r.text)
+        r = _json_mentah(client, pemilik, f"/wadah/{k.wadah['jagung']}/stok/isi-ulang", f'{{"jumlah": {nilai}}}')
+        _tolak_tak_hingga(r, "jumlah")
 
 
 def test_koreksi_stok_infinity_ditolak(client, pemilik, setup):
     _, k = setup
-    r = client.post(f"{API}/wadah/{k.wadah['jagung']}/stok/koreksi", headers=pemilik,
-                    content='{"jumlah_baru": Infinity, "alasan": "uji"}')
-    assert r.status_code == 422
+    r = _json_mentah(client, pemilik, f"/wadah/{k.wadah['jagung']}/stok/koreksi", '{"jumlah_baru": Infinity, "alasan": "uji"}')
+    _tolak_tak_hingga(r, "jumlah_baru")
 
 
 def test_simpan_formulasi_dengan_proporsi_nan_ditolak(client, pemilik, setup):
@@ -160,8 +170,8 @@ def test_simpan_formulasi_dengan_proporsi_nan_ditolak(client, pemilik, setup):
     preview = post(client, pemilik, f"/siklus/{k.siklus_id}/formulasi/otomatis")
     preview["item"][0]["proporsi"] = float("nan")
     # json.dumps bawaan Python menulis NaN apa adanya (httpx menolaknya), sama seperti klien yang nakal.
-    r = client.post(f"{API}/formulasi", headers=pemilik, content=json.dumps(preview))
-    assert r.status_code == 422, r.text
+    r = _json_mentah(client, pemilik, "/formulasi", json.dumps(preview))
+    _tolak_tak_hingga(r, "proporsi")
 
 
 def test_proporsi_manual_di_luar_0_1_ditolak(client, pemilik, setup):

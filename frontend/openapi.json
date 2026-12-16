@@ -1413,6 +1413,7 @@
         "properties": {
           "email": {
             "format": "email",
+            "maxLength": 1000,
             "title": "Email",
             "type": "string"
           },
@@ -2585,6 +2586,7 @@
         "properties": {
           "email": {
             "format": "email",
+            "maxLength": 1000,
             "title": "Email",
             "type": "string"
           },

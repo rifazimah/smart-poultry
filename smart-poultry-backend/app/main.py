@@ -1,6 +1,9 @@
 import logging
+import math
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
@@ -28,6 +31,26 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["X-Total-Count"],  # total data untuk paginasi di frontend
 )
+
+
+def _tanpa_tak_hingga(nilai):
+    """Ganti float NaN/Infinity (tak bisa ditulis sebagai JSON) dengan teksnya, di seluruh struktur."""
+    if isinstance(nilai, float) and not math.isfinite(nilai):
+        return str(nilai)
+    if isinstance(nilai, dict):
+        return {k: _tanpa_tak_hingga(v) for k, v in nilai.items()}
+    if isinstance(nilai, (list, tuple)):
+        return [_tanpa_tak_hingga(v) for v in nilai]
+    return nilai
+
+
+@app.exception_handler(RequestValidationError)
+async def galat_validasi(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """
+    Sama dengan handler 422 bawaan FastAPI, tetapi aman untuk body berisi NaN/Infinity: galat validasi memuat
+    `input` asli, dan JSONResponse menolak menulis float tak hingga sehingga handler bawaan berakhir 500.
+    """
+    return JSONResponse(status_code=422, content={"detail": _tanpa_tak_hingga(jsonable_encoder(exc.errors()))})
 
 
 @app.get("/health")
