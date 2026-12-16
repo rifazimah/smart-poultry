@@ -106,6 +106,11 @@ ruff check .            # lint (aturan konservatif E4/E7/E9/F, konfigurasi di py
 pytest -q
 alembic upgrade head && alembic check     # pada database kosong: pastikan model dan migrasi tidak berbeda
 ```
+**Versi dependency dipatok** (`==`) di `requirements.txt` dan `requirements-dev.txt`, sehingga `.venv`, CI, dan image Docker memakai pustaka yang sama.
+Tanpa patokan, image dan CI memasang versi terbaru yang belum pernah diuji. Pernah terjadi: FastAPI baru membuat respons 422 untuk body berisi `Infinity` menjadi 500.
+Memperbarui: `pip install -U --upgrade-strategy eager -r requirements-dev.txt`, jalankan seluruh test dan `alembic check`, salin versi baru dari `pip list`,
+regenerasi `frontend/openapi.json` (`python scripts/export_openapi.py`), lalu buat PR tersendiri.
+
 `ruff format` belum diwajibkan (akan mengubah hampir semua berkas); kode baru sebaiknya mengikuti gaya sekitarnya.
 
 **GitHub Actions** (`.github/workflows/ci.yml`) berjalan pada setiap push dan Pull Request ke `main`: pasang dependency → `ruff check` → `alembic upgrade head`

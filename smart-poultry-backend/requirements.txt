@@ -1,11 +1,23 @@
-fastapi>=0.115
-uvicorn[standard]>=0.30
-sqlmodel>=0.0.22
-psycopg[binary]>=3.2
-alembic>=1.13
-pydantic-settings>=2.4
-PyJWT>=2.10
-bcrypt>=4.0  # dipakai langsung (tanpa passlib); kata sandi dipotong eksplisit ke 72 byte di app/services/auth.py
-python-multipart>=0.0.9
-scipy>=1.13
-email-validator>=2.0
+# Versi dipatok (==) agar lokal, CI, dan image Docker memakai pustaka yang sama persis dengan yang diuji.
+# Memperbarui: pip install -U --upgrade-strategy eager -r requirements-dev.txt, jalankan seluruh test,
+# lalu salin versi baru ke sini (pip list). Lihat docs/panduan/operasional.md.
+
+fastapi==0.168.1
+uvicorn[standard]==0.58.0
+sqlmodel==0.0.50
+psycopg[binary]==3.3.10
+alembic==1.20.1
+pydantic-settings==2.16.4
+PyJWT==2.15.1
+bcrypt==5.1.0
+python-multipart==0.0.34
+scipy==1.18.1
+email-validator==2.4.0
+
+# Dependency tidak langsung yang memengaruhi perilaku API (validasi, respons galat, query)
+starlette==1.10.0
+pydantic==2.14.4
+pydantic-core==2.50.5
+SQLAlchemy==2.1.10
+psycopg-binary==3.3.10
+numpy==2.5.5
