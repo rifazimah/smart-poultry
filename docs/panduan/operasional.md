@@ -56,6 +56,8 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend pyth
   (Caddy/Nginx) dengan TLS di depannya, mis. `app.contoh.id` → 8080 dan `api.contoh.id` → 8000.
 - Karena port backend hanya di loopback, `UVICORN_ARGS` bawaan `--proxy-headers --forwarded-allow-ips=*` aman dan membuat pembatas login melihat IP klien asli.
   Jangan memakai nilai ini bila port backend dibuka ke publik.
+- Server dengan Podman (tanpa Docker) dan Caddy yang sudah berjalan di container: ikuti [deploy-podman](deploy-podman.md)
+  (`BIND_IP`, `RESTART_POLICY=always`, image dibangun di laptop dengan `deploy/kirim-image.sh` lalu `up -d --no-build`).
 - Nama proyek `smart-poultry-prod` (volume terpisah dari compose lokal). Gunakan password aman-URL (`secrets.token_urlsafe`) karena ikut disusun ke `DATABASE_URL`.
 
 ### Image mandiri

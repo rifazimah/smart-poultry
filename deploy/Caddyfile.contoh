@@ -1,0 +1,25 @@
+# Blok situs Smart Poultry untuk Caddy yang SUDAH ADA di server (mis. Caddy yang berjalan di container Podman).
+# Tambahkan ke Caddyfile-nya, lalu `caddy validate` dan `caddy reload`. Panduan: docs/panduan/deploy-podman.md
+#
+# Ganti:
+#   smartpoultry.contoh.id -> domain yang mengarah ke IP publik server
+#                             (tanpa domain: <nama>.<ip-dengan-tanda-hubung>.sslip.io, mis. smartpoultry.203-0-113-10.sslip.io)
+#   10.89.0.1              -> BIND_IP di .env.prod (IP gateway jaringan container Caddy)
+#   8000 / 8080            -> BACKEND_PORT / WEB_PORT di .env.prod
+#
+# Satu domain untuk frontend dan API: /api/* dan /health* ke backend (path TIDAK dipotong, backend memakai /api/v1),
+# selebihnya ke Nginx frontend. Maka VITE_API_BASE_URL dan CORS_ORIGINS berisi origin yang sama: https://smartpoultry.contoh.id
+# Caddy mengambil sertifikat HTTPS otomatis dan menimpa X-Forwarded-For dengan IP klien asli.
+
+smartpoultry.contoh.id {
+	encode gzip
+
+	@backend path /api/* /health /health/*
+	handle @backend {
+		reverse_proxy 10.89.0.1:8000
+	}
+
+	handle {
+		reverse_proxy 10.89.0.1:8080
+	}
+}

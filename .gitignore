@@ -2,3 +2,6 @@
 .env
 backups/
 .env.prod
+
+# Arsip image hasil deploy/kirim-image.sh
+deploy/*.tar.gz
